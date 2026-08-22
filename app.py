@@ -217,7 +217,6 @@ def get_activities(city_id):
         rows = []
         city_img = 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=500'
 
-    # DYNAMIC CITY-NAMED FALLBACK: Never leak another city's activity!
     if len(rows) == 0:
         fallback_list = [
             {"id": city_id * 100 + 1, "destination_id": city_id, "title": f"📍 {city_name} Iconic Heritage & Landmark Walking Tour", "category": "Sightseeing", "cost": 250.0, "duration_hours": 2.5, "rating": 4.9, "description": f"Guided heritage walk visiting top famous architectural landmarks in {city_name}.", "image_url": city_img},
@@ -380,7 +379,6 @@ def create_trip():
     """, (user_id, title, description, group_type, member_count, start_date, end_date, total_days, budget, origin_city, share_token, cover_image))
     trip_id = cursor.lastrowid
 
-    # SEQUENTIAL NON-REPEATING MULTI-STOP DAY ALLOCATION ENGINE
     current_day = 1
 
     for idx, stop in enumerate(stops_data):
@@ -453,7 +451,6 @@ def get_trip(trip_id):
     """, (trip_id,))
     stops = [dict(r) for r in cursor.fetchall()]
 
-    # EXPLICIT COLUMN ALIAS TO PREVENT KEY COLLISION WITH DESTINATION OR ACTIVITY IDs
     cursor.execute("""
         SELECT ta.id as id, ta.trip_id, ta.stop_id, ta.activity_id, ta.day_number, ta.scheduled_time, ta.sequence_order,
                a.title, a.category, a.cost, a.duration_hours, a.rating, a.description, a.image_url, a.latitude, a.longitude,
@@ -1005,18 +1002,13 @@ def get_admin_analytics():
         }
     })
 
-# --- VERCEL SERVERLESS STATIC FILE ROUTES ---
-@app.route('/js/<path:path>')
-def send_js(path):
-    return send_from_directory('static/js', path)
-
-@app.route('/css/<path:path>')
-def send_css(path):
-    return send_from_directory('static/css', path)
-
-@app.route('/')
-def index():
-    return send_from_directory('static', 'index.html')
+# --- VERCEL SERVERLESS CATCH-ALL STATIC AND HTML ROUTE ---
+@app.route('/', defaults={'path': ''})
+@app.route('/<path:path>')
+def catch_all(path):
+    if path and os.path.exists(os.path.join(app.static_folder, path)):
+        return send_from_directory(app.static_folder, path)
+    return send_from_directory(app.static_folder, 'index.html')
 
 if __name__ == '__main__':
     print("Starting Globe Trotter Server on http://127.0.0.1:5000")
