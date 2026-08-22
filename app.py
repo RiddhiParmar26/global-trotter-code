@@ -1005,6 +1005,15 @@ def get_admin_analytics():
         }
     })
 
+# --- VERCEL SERVERLESS STATIC FILE ROUTES ---
+@app.route('/js/<path:path>')
+def send_js(path):
+    return send_from_directory('static/js', path)
+
+@app.route('/css/<path:path>')
+def send_css(path):
+    return send_from_directory('static/css', path)
+
 @app.route('/')
 def index():
     return send_from_directory('static', 'index.html')
