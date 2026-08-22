@@ -102,14 +102,14 @@ window.GlobeAPI = {
         const found = localUsers.find(u => u.email.toLowerCase() === email.toLowerCase() && u.password === password);
         if (found) {
             const cleanUser = { id: found.id || 999, name: found.name, email: found.email, role: found.role || 'user', avatar_url: found.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200' };
-            return { success: True, user: cleanUser };
+            return { success: true, user: cleanUser };
         }
 
         // Special Admin fallback
         if (email === 'admin@globetrotter.io' && password === 'admin123') {
             const adminUser = { id: 1, name: 'Admin Control Panel', email: 'admin@globetrotter.io', role: 'admin', avatar_url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200' };
             saveLocalUser({ ...adminUser, password: 'admin123' });
-            return { success: True, user: adminUser };
+            return { success: true, user: adminUser };
         }
 
         return res;
@@ -131,7 +131,7 @@ window.GlobeAPI = {
         };
 
         saveLocalUser({ ...newUser, password });
-        return { success: True, user: newUser };
+        return { success: true, user: newUser };
     },
 
     updateProfile: async (userData) => {
@@ -177,13 +177,12 @@ window.GlobeAPI = {
         const localEntries = getLocalTrips();
         const localTrips = localEntries.map(e => e.trip).filter(t => t.user_id === userId || !t.user_id);
 
-        // Merge server and local trips by ID
         const map = new Map();
         serverTrips.forEach(t => map.set(t.id, t));
         localTrips.forEach(t => map.set(t.id, t));
 
         const merged = Array.from(map.values()).sort((a, b) => (new Date(b.created_at || 0) - new Date(a.created_at || 0)));
-        return { success: True, trips: merged };
+        return { success: true, trips: merged };
     },
 
     getTripDetails: async (tripId) => {
@@ -193,11 +192,10 @@ window.GlobeAPI = {
             return res;
         }
 
-        // Local fallback if server database reset on Vercel
         const localEntries = getLocalTrips();
         const found = localEntries.find(e => e.trip.id === tripId || String(e.trip.id) === String(tripId));
         if (found) {
-            return { success: True, trip: found.trip, stops: found.stops || [], activities: found.activities || [] };
+            return { success: true, trip: found.trip, stops: found.stops || [], activities: found.activities || [] };
         }
 
         return res;
@@ -240,7 +238,7 @@ window.GlobeAPI = {
         }));
 
         saveLocalTrip(createdTrip, createdStops, []);
-        return { success: True, trip_id: newTripId, share_token: shareToken };
+        return { success: true, trip_id: newTripId, share_token: shareToken };
     },
 
     addActivityToTrip: async (tripId, stopId, activityId, dayNumber, scheduledTime) => {
@@ -259,7 +257,6 @@ window.GlobeAPI = {
             body: JSON.stringify({ stop_id: stopId, title, category, cost, day_number: dayNumber, scheduled_time: scheduledTime })
         });
 
-        // Also update local trip entry for custom activity
         const localEntries = getLocalTrips();
         const entry = localEntries.find(e => e.trip.id === tripId || String(e.trip.id) === String(tripId));
         if (entry) {
@@ -280,7 +277,7 @@ window.GlobeAPI = {
             saveLocalTrip(entry.trip, entry.stops, entry.activities);
         }
 
-        return { success: True };
+        return { success: true };
     },
 
     removeActivityFromTrip: async (tripId, tripActId) => {
@@ -295,7 +292,7 @@ window.GlobeAPI = {
             saveLocalTrip(entry.trip, entry.stops, entry.activities);
         }
 
-        return { success: True };
+        return { success: true };
     },
 
     deleteTrip: async (tripId) => {
@@ -306,7 +303,7 @@ window.GlobeAPI = {
             localStorage.setItem('globetrotter_user_trips', JSON.stringify(list));
         } catch (e) {}
 
-        return { success: True };
+        return { success: true };
     },
 
     copyTrip: async (tripId, userId = 1) => {
